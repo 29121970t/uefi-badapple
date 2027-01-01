@@ -1,0 +1,6 @@
+[submodule "lib/posix-uefi"]
+	path = lib/posix-uefi
+	url = https://codeberg.org/bzt/posix-uefi.git
+[submodule "lib/zlib"]
+	path = lib/zlib
+	url = https://github.com/madler/zlib

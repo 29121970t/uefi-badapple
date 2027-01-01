@@ -1,34 +1,39 @@
-# define which architecture you're targeting
-ARCH = x86_64
-# define your target file here
-TARGET = SasOsLoader.efi
-#define your sources here
-SRCS = $(wildcard src/*.c)
-# define your default compiler flags
-CFLAGS = -pedantic -Wall -Wextra -Werror -std=c23 -O3 -I./lib
-# define your default linker flags
-#LDFLAGS =
-# define your additional libraries here
+VIDEO = Bad\ Apple!!.mp4
+
+PLAYER = player.efi
+PLAYER_SRC = src/player/
+
+COMPRESSOR = src/compressor/compressor
+COMPRESSOR_SRC = src/compressor
+
+ARCHIVE = archive.bin
+
+all: $(PLAYER) $(ARCHIVE)
 
 
-# leave the hard work and all the rest to posix-uefi
-# set this if you want GNU gcc + ld + objcopy instead of LLVM Clang + Lld
-#USE_GCC = 1
+frames: $(VIDEO)
+	-rm -rf frames
+	mkdir -p frames
+	python scripts/extract_frames.py $(VIDEO) frames
 
-all: libz.a
+archive.bin: frames $(COMPRESSOR)
+	./$(COMPRESSOR) frames $(ARCHIVE)
+
+$(PLAYER): $(PLAYER_SRC)/*.c
+	$(MAKE) -C $(PLAYER_SRC)
+	cp $(PLAYER_SRC)/$(PLAYER) $(PLAYER) 
+
+$(COMPRESSOR): $(COMPRESSOR_SRC)/*.c
+	$(MAKE) -C $(COMPRESSOR_SRC)
+
+clean:
+	$(MAKE) -C &(COMPRESSOR_SRC) clean
+	$(MAKE) -C src/player clean
+	$(MAKE) -C lib/zlib clean
+	$(MAKE) -C lib/posix-uefi/uefi clean
+
+	-rm -rf frames
+	-rm $(ARCHIVE)
 
 test: all
 	$(shell ./scripts/qemu_test.sh)
-	
-libz.a:
-	$(MAKE) -C lib/zlib libz.a
-
-clean:
-	$(MAKE) -C lib/posix-uefi/uefi clean
-	$(MAKE) -C lib/zlib clean
-	rm src/*.o
-	rm *.efi
-	rm *.bin
-
-include uefi/Makefile
-

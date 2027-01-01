@@ -1,10 +1,13 @@
 firmware/*
 .vscode
+build/
+frames/
 
+compile_commands.json
 
 # binaries
 *.o
 *.elf
 *.efi
 *.bin
-
+*.a

@@ -1,0 +1,1 @@
+# Bad Apple on any uefi machine

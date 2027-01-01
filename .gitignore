@@ -1,0 +1,10 @@
+firmware/*
+.vscode
+
+
+# binaries
+*.o
+*.elf
+*.efi
+*.bin
+
